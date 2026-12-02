@@ -1,0 +1,13 @@
+ipykernel
+
+numpy
+sympy
+
+matplotlib
+
+qiskit
+qiskit-aer
+
+pylatexenc
+
+notebook
