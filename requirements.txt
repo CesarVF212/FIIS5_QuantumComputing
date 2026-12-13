@@ -1,13 +1,11 @@
 ipykernel
-
+notebook
+ 
 numpy
 sympy
-
 matplotlib
-
+ 
 qiskit
 qiskit-aer
-
+ 
 pylatexenc
-
-notebook
