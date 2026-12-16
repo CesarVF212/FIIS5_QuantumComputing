@@ -17,28 +17,34 @@ A collection of notebooks for the Quantum Computing course. They go from the bas
 
 | Notebook | Practice | Summary |
 |---|---|---|
-| `01_practica_02.ipynb` | 2. Algebraic and geometric representation of a qubit | Complex numbers (Cartesian and polar form), Dirac notation, inner product, orthogonality, orthonormal bases (X and Y), change of basis, and global versus relative phase. |
+| `01_practices.ipynb` | 2. Algebraic and geometric representation of a qubit | Complex numbers (Cartesian and polar form), Dirac notation, inner product, orthogonality, orthonormal bases (X and Y), change of basis, and global versus relative phase. |
 
 ### Topic 2. Single-qubit gates
 
 | Notebook | Practice | Summary |
 |---|---|---|
-| `2_practica2.ipynb` | 5. Single-qubit quantum gates with Qiskit | The I, X, Y, Z, H, S and T gates and rotations, built with NumPy and with Qiskit. Relative phase and interference, gate order, inverse gates, and measurement counts. |
+| `02_practices.ipynb` | 5. Single-qubit quantum gates with Qiskit | The I, X, Y, Z, H, S and T gates and rotations, built with NumPy and with Qiskit. Relative phase and interference, gate order, inverse gates, and measurement counts. |
 
 ### Topic 3. Hadamard, interference and quantum parallelism
 
 | Notebook | Practice | Summary |
 |---|---|---|
-| `3_practica1.ipynb` | 6. The Hadamard gate | The property H² = I, Hadamard as a change between the Z and X bases, measurement and number of shots, uniform superpositions of several qubits, and superposition versus classical mixture. |
-| `3_practica2.ipynb` | 7. Interference and quantum parallelism | The HH and HZH circuits (HZH = X, HXH = Z), constructive and destructive interference, turning phase into probability, designing circuits that always give 0, always 1 or 50/50, and why a superposition of branches cannot be fully read in one run. |
+| `03_practica_01.ipynb` | 6. The Hadamard gate | The property H² = I, Hadamard as a change between the Z and X bases, measurement and number of shots, uniform superpositions of several qubits, and superposition versus classical mixture. |
+| `03_practica_02.ipynb` | 7. Interference and quantum parallelism | The HH and HZH circuits (HZH = X, HXH = Z), constructive and destructive interference, turning phase into probability, designing circuits that always give 0, always 1 or 50/50, and why a superposition of branches cannot be fully read in one run. |
+
+### Topic 5. Multi-qubit states and entanglement
+ 
+| Notebook | Practice | Summary |
+|---|---|---|
+| `05_practica_01.ipynb` | 9. Multi-qubit states, entanglement and Bell states | Two-qubit states with NumPy, the tensor product, the CNOT gate, the four Bell states, measurement with different numbers of shots, correlations between qubits, the state of each individual qubit, and entanglement versus a classical mixture. |
 
 ### Topic 6. Quantum algorithms
 
 | Notebook | Practice | Summary |
 |---|---|---|
-| `06_practica1.ipynb` | 10. Oracles and the Deutsch–Jozsa algorithm | Reversible oracles, Deutsch's algorithm, phase kickback, generalisation to n qubits, classical versus quantum query counts, and an unknown oracle used as a black box. |
-| `06_practica2_Grover.ipynb` | 11. Grover's algorithm | Searching for two target states among eight, with the oracle, the diffuser, the optimal number of iterations and a simulation with Aer. |
-| `06_practica3.ipynb` | 12. Quantum Fourier transform and Shor's algorithm | The Fourier matrix, a manual QFT and `QFTGate`, the inverse QFT, periodicity, the period of a^x mod N, and factoring 15 with a 12-qubit circuit. |
+| `06_practica_01.ipynb` | 10. Oracles and the Deutsch–Jozsa algorithm | Reversible oracles, Deutsch's algorithm, phase kickback, generalisation to n qubits, classical versus quantum query counts, and an unknown oracle used as a black box. |
+| `06_practica_02_Grover.ipynb` | 11. Grover's algorithm | Searching for two target states among eight, with the oracle, the diffuser, the optimal number of iterations and a simulation with Aer. |
+| `06_practica_03.ipynb` | 12. Quantum Fourier transform and Shor's algorithm | The Fourier matrix, a manual QFT and `QFTGate`, the inverse QFT, periodicity, the period of a^x mod N, and factoring 15 with a 12-qubit circuit. |
 
 ## Notes
 
