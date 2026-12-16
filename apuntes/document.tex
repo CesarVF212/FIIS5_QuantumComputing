@@ -1,0 +1,619 @@
+\documentclass[10.5pt]{article} 
+\usepackage[utf8]{inputenc}   
+\usepackage[spanish]{babel}  
+\usepackage{amsmath}   
+\usepackage{ amssymb }
+\usepackage{amsfonts}         
+\usepackage{geometry}          
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{ulem}
+\usepackage{tcolorbox}
+\usepackage{cancel} 
+\usepackage[spanish]{babel}
+\usepackage{tikz}
+\usepackage{framed}
+\usepackage{mdframed}
+\usepackage{braket}
+\usepackage{tabularx}
+
+% ========================================
+% CONFIGURACIÓN DE ESPACIADO AUTOMÁTICO
+% ========================================
+\usepackage{parskip} % Elimina sangría y añade espacio entre párrafos automáticamente
+
+% Configuración adicional de espaciado
+\setlength{\parskip}{8pt plus 2pt minus 1pt} % Espacio flexible entre párrafos
+\setlength{\parindent}{0pt} % Sin sangría (no más \noindent necesario)
+
+% Para que los espacios en blanco en el código se respeten
+\usepackage{xparse}
+
+\geometry{a4paper, margin=1in} 
+
+\title{Apuntes. \textbf{Computación Cuántica}}    
+\author{César Vidal Fernández}      
+\date{Septiembre - Diciembre de 2026}
+
+                  
+
+\definecolor{ejercicio}{RGB}{59, 88, 102}
+\definecolor{explicacion}{rgb}{0.008, 0.161, 0.098}
+
+\newcommand{\tachareq}[1]{\textcolor{black}{\cancel{#1}}} % Para ecuaciones
+\newcommand{\dvt}[1]{\;\mathrm{d}#1}
+\newcommand{\separation}{\vspace{10px} \rule{\textwidth}{0.6pt} \par}
+\newcommand{\lagrangian}{\mathcal{L}}
+\newcommand{\ejercicio}[1]{\color{ejercicio}\textbf{\uline{#1}}\color{black}}
+\newcommand{\explicacion}[1]{\color{explicacion}\textit{#1}\color{black}}
+
+\newenvironment{sideline}
+{\begin{mdframed}[
+		linewidth=1pt,
+		topline=false,
+		bottomline=false,
+		rightline=false,
+		leftline=true,
+		leftmargin=0cm,
+		rightmargin=0cm,
+		innertopmargin=0.5cm,
+		innerbottommargin=0.5cm
+		]}
+	{\end{mdframed}}
+
+\begin{document}
+	
+	\renewcommand{\contentsname}{Contenido.}
+	
+	\maketitle	
+	\newpage
+	
+	\tableofcontents
+	\newpage
+	
+	\section{Conceptos fundamentales}
+	
+	En los sistemas clásicos, la unidad mínima de información es el bit. Que puede adoptar dos valores 0 y 1. Estos valores, a su vez, se representan físicamente, en memoria, mediante diferencias de tensión, presencias o ausencias de carga, orientaciones magnéticas, señales, transistores, etc.
+	
+	Un sistema de $n$ bits puede representar $2^n$ configuraciones diferentes. En cada instante del tiempo solo nos podemos encontrar en una de ellas.
+	\begin{equation*}
+		\text{8 Bits} \Rightarrow 00000000 \Rightarrow 2^8 = 256 \text{ valores diferentes.}
+	\end{equation*}
+	
+	\textit{Esta cantidad de bits, por ejemplo, es la que se emplea para medir la gama RGB. La cantidad de cada una de las mezclas de los tres colores se mide mediante 8 bits, lo que ofrece 256 valores. A su vez, los procesadores modernos utilizan direcciones de 64 bits, lo que permite un total de $2^{64}$ posibles mapeos.}
+	
+	\subsection{El qubit}
+	
+	El qubit es un sistema cuántico de dos estados distinguibles, que son:
+	\begin{equation*}
+		\ket{0} = \begin{pmatrix}
+			1 \\
+			0 \\
+		\end{pmatrix}
+		\qquad 
+		\text{y} 
+		\qquad 
+		\ket{1} = \begin{pmatrix}
+			0 \\
+			1 \\
+		\end{pmatrix}
+	\end{equation*}
+	
+	La mayor diferencia de los \textit{quantum bits} y los clásicos es la posibilidad de encontrase como combinaciones lineales, es decir, \textbf{superpuestos}.
+	\begin{align*}
+		\ket{\psi} &= \alpha \ket 0 + \beta \ket 1  = \alpha
+		\begin{pmatrix}
+			1 \\
+			0 \\
+		\end{pmatrix} + \beta 
+		\begin{pmatrix}
+			0 \\
+			1 \\
+		\end{pmatrix}  = 
+		\begin{pmatrix}
+			\alpha \\
+			\beta \\
+		\end{pmatrix}\\
+		\quad &\Rightarrow \quad \alpha, \beta \in \mathbb{C} \equiv \text{Amplitudes de probabilidad}
+	\end{align*}
+	
+	\subsubsection{La medida de probabilidades}
+	
+	Las amplitudes \uline{no representan directamente probabilidades}. Se calculan mediante el modulo al cuadrado, a lo que se llama \textbf{Regla de Born}. Estas probabilidades se obtienen tras la medida, antes, el estado está completamente indeterminado. 
+	
+	\begin{align*}
+		P(0) = |{\alpha}^2| \\
+		P(1) = |{\beta}^2|
+	\end{align*}
+	
+	Con esta regla podemos obtener probabilidades teóricas, las reales se calculan mediante experimentos, que nos dan frecuencias, que deberían de acercarse a los resultados que teóricamente se pretendían obtener. 
+	
+	\textit{Al lanzar una moneda, las probabilidades teóricas son de un 50\% para cada lado. Al hacer 1000 tiradas, es posible, que no se obtenga esa proporción exacta. A mayor número de experimentos, más nos acercamos a la probabilidad teórica, por la \uline{ley de los grandes números}.}
+	\paragraph{Normalización}
+	
+	Al tratar con probabilidades, se debe de respetar la \uline{ley de probabilidad total}. La probabilidad máxima es 1, y existe en $\left[ 0, 1\right]$. Esto es la \textbf{condición de normalización}.
+	
+	\begin{equation*}
+		|| \ket \psi || = |\alpha|^2 + |\beta|^2 = 1
+	\end{equation*}
+	
+	\textit{El vector nulo no es válido para representar un estado cuántico ya que no puede ser normalizable.}
+	
+	\subsubsection{La fase}
+	
+	Una de las cualidades más interesantes de un estado es la fase, que servirá en unidades posteriores para explicar la aplicación de algoritmos cuánticos. Para explicarlo, se recurre a un ejemplo:
+	
+	\begin{sideline}
+		Imagina dos estados:
+		\begin{align*}
+			\ket \psi_A = \frac{1}{\sqrt 2} \ket 0 + \frac{1}{\sqrt 2} \ket 1 \\
+			\ket \psi_B = \frac{1}{\sqrt 2} \ket 0 + \frac{1}{\sqrt 2} \ket 1 \\
+		\end{align*}
+		
+		Al medirse, ambos obtienen las mismas probabilidades:
+		\begin{align*}
+			P(0) = \frac{1}{2} \\	
+			P(1) = \frac{1}{2}
+		\end{align*}
+		
+		Pero no son el mismo estado, representan una \uline{relación de fase diferente}. Al medir, no se percibe ninguna diferencia, pero se pueden realizar operaciones posteriores que permiten modificar la probabilidad.
+	\end{sideline}
+	
+	Hay dos tipos de diferencia de fase:
+	\begin{itemize}
+		\item Global: representan el mismo estado físico: $\ket 0$ y $-\ket 0$
+		\item Relativa: representan diferencias observables. Esto será importante mas adelante:
+		\begin{equation*}
+			\frac{1}{\sqrt 2} (\ket 0 + \ket 1) \quad \text{y} \quad \frac{1}{\sqrt 2} (\ket 0 - \ket 1)
+		\end{equation*}
+	\end{itemize}
+	
+	\subsection{El espacio de estados}
+	
+	Con el objetivo de poder superponer estados, para cada $n$ \textit{qubit} se necesitan $2^n$ amplitudes complejas.
+	
+	\textit{Para dos qubits, se necesitan}:
+	\begin{equation*}
+		\ket \psi = a_{00} \ket{00} + a_{01} \ket{01} + a_{10} \ket{10} + a_{11} \ket{11}
+	\end{equation*}
+	
+	Esto explica la dificultad para simular sistemas cuánticos. Se debe de conocer cuando este tipo de computación es realmente útil, y también contemplar las limitaciones que a día de hoy presenta: ruido, de-coherencia, errores de medida y de operaciones (puertas), conectividad, número de \textit{qubits}, etc.
+	
+	\section{El ecosistema Qiskit}
+	
+	Para dar los primeros pasos en la simulación cuántica se puede usar numpy. Quiskit nos proporciona un conjunto de herramientas para poder construir, transformar y ejecutar este tipo de programas. Tiene dos componentes principales:
+	\begin{itemize}
+		\item Quiskit SDK: para crear circuitos, aplicar puertas, mantener registros y visualizar.
+		\item Quiskit Aer: para ejecutar simuladores de alto rendimiento mediante circuitos ideales.
+	\end{itemize}
+	
+	Se recomienda seguir un flujo de trabajo concreto al trabajar con esta librería:
+	\begin{enumerate}
+		\item Construir el circuito.
+		\item Añadir puertas.
+		\item Visualizarlo.
+		\item Obtener el estado exacto con \textit{statevector}.
+		\item Crear una copia para medir.
+		\item Transpilar, que consiste en adaptar el circuito al backend destino. Es decir, transformar la forma de hacer las operaciones para que sea compatible con la arquitectura donde se ejecuta.
+		\item Ejecutar \textit{shots}.
+		\item Obtener los conteos.
+		\item Representar el histograma.
+		\item Comparar los resultados obtenidos.
+	\end{enumerate}
+	
+	Adicionalmente, se pueden crear también barreras, que permiten separar partes del circuito. Tiene como objetivo mejorar la visualización, pero suelen retirarse a la hora de transpilar para evitar problemas de rendimiento. 
+	
+	\section{Puertas cuánticas de un \textit{qubit}}
+	
+	Las puertas son operaciones en forma de matriz, en caso de la base computacional, 2x2, que permiten hacer operaciones.
+	\begin{equation*}
+		U = \begin{pmatrix}
+			u_{00} & u_{01} \\
+			u_{10} & u_{11}
+		\end{pmatrix}
+	\end{equation*}
+	
+	Deben de cumplir las siguientes propiedades para ser puertas válidas:
+	
+	\begin{itemize}
+		\item Ser \textbf{unitaria}:
+		\begin{equation*}
+			\boxed{U^\dagger U = I} \Rightarrow \dagger \text{ es el operador hermítico, que equivale a la transpuesta conjugada. }
+		\end{equation*}
+		
+		\item Ser \textbf{reversibles}, con el objetivo de poder deshacer la operación hecha aplicando de nuevo la misma puerta.
+	\end{itemize}
+	
+	\begin{table}[h]
+		\centering
+		\begin{tabularx}{\linewidth}{|l|c|>{\centering\arraybackslash}X|}
+			\hline
+			\multicolumn{1}{|c|}{\textbf{Puerta}} & \textbf{Matriz} & \textbf{Resultado sobre los \textit{qubits}} \\
+			\hline
+			
+			\multicolumn{1}{|c|}{$X$} & $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ &
+			$\begin{aligned}
+				X\ket{0} = \ket{1} \qquad ; \qquad X\ket{1} = \ket{0}
+			\end{aligned}$ \\
+			\hline
+			
+			\multicolumn{1}{|c|}{$Y$} & $\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$ &
+			$\begin{aligned}
+				Y\ket{0} = i\ket{1} \qquad ; \qquad Y\ket{1} = -i\ket{0}
+			\end{aligned}$ \\
+			\hline
+			
+			\multicolumn{1}{|c|}{$Z$} & $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ &
+			$\begin{aligned}
+				Z\ket{0} = \ket{0} \qquad ; \qquad Z\ket{1} = -\ket{1}
+			\end{aligned}$ \\
+			\hline
+			
+			\multicolumn{1}{|c|}{$S$} & $\begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}$ &
+			$\begin{aligned}
+				S\ket{0} = \ket{0} \qquad ; \qquad S\ket{1} = i\ket{1}
+			\end{aligned}$ \\
+			\hline
+			
+			\multicolumn{1}{|c|}{$T$} & $\begin{pmatrix} 1 & 0 \\ 0 & e^{i \frac{\pi}{4}} \end{pmatrix}$ &
+			$\begin{aligned}
+				T\ket{0} = \ket{0} \qquad ; \qquad T\ket{1} = e^{\frac{i \pi}{4}}\ket{1}
+			\end{aligned}$ \\
+			\hline
+			
+			\multicolumn{1}{|c|}{\textbf{Hadamard}} & $\frac{1}{\sqrt 2}$$\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ &
+			$\begin{aligned}
+				H\ket{0} = \frac{\ket 0 + \ket 1}{\sqrt 2} = \ket + \qquad ; \qquad H\ket{0} = \frac{\ket 0 - \ket 1}{\sqrt 2} = \ket -
+			\end{aligned}$ \\
+			\hline
+		\end{tabularx}
+	\end{table}
+	
+	Las puertas \uline{no conmutan obligatoriamente}, por lo que el orden de las operaciones importa. 
+	
+	\subsection{La fase al aplicar otras puertas}
+	
+	Algunas puertas, como la Hadamard, introducen cambios de fase que pueden llegar a dar resultados diferentes, en cuanto a probabilidades se refiere, tras aplicar otras puertas. 
+	
+	\begin{sideline}
+		Si partimos de Hadamard y aplicamos una puerta $Z$.
+		\begin{equation*}
+			Z\ket +  = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \cdot \frac{\ket 0 + \ket 1}{\sqrt 2} = \frac{\ket 0 - \ket 1}{\sqrt 2} = \ket -
+		\end{equation*}
+		Esto, no produce diferencias de fase apreciables, deja las probabilidades para cada estado a la mitad de la total. Sin embargo, si aplicamos dos Hadamards seguidas, se puede cambiar esa diferencia de fase en una medición diferente de probabilidad. Este fenómeno se llama \textbf{interferencia}.
+	\end{sideline}
+	
+	\subsection{La esfera de Bloch}
+	
+	Se usa para representar geométricamente un \textit{qubit}
+	
+	\begin{figure}[H]
+		\includegraphics[width=0.4\textwidth]{imgs/esferaBloch.png}
+		\centering
+	\end{figure}
+	
+	\subsection{Puertas de rotación}
+	
+	Rotan igual que hacen las puertas X, Y, Z pero toman como argumento un ángulo. No se explicarán matematicamente, aunque no son muy complicadas, pero son igual de sencillas de implementar en quiskit que el resto de puertas.
+	
+	\begin{itemize}
+		\item $R_Y$: rota el estado alrededor del eje $Y$ y modifica las probabilidades de medición entre $\ket{0}$ y $\ket{1}$.
+		\item $R_Z$: rota alrededor del eje $Z$ y modifica la fase relativa entre $\ket{0}$ y $\ket{1}$ sin cambiar sus probabilidades.
+		\item $R_X$: rota alrededor del eje $X$ mezclando $\ket{0}$ y $\ket{1}$ e introduciendo un desfase según el ángulo.
+	\end{itemize}
+	
+	\subsection{Otras aplicaciones de la puerta Hadamard}
+	
+	La base con la que se esta tratando es la base computacional, también llamada base $Z$. La puerta de Hadamard define otra base, la base $X$. Esto es un cambio de base.
+	\begin{itemize}
+		\item Base $Z$: $\left\{ \ket{0} , \ket{1} \right\}$
+		\item Base $X$: $\left\{ \ket{+} , \ket{-} \right\}$
+	\end{itemize}
+	
+	El cambio a base de Hadamard, para aplicar alguna puerta, para luego devolver a base computacional es una de las operaciones mas habituales de la computación cuántica. Permite manipular la fase para que algunas posibilidades se refuercen y otras se cancelen.
+
+	\begin{itemize}
+		\item Interferencia constructiva: la que hace que las posibilidades deseadas se refuercen y amplifiquen.
+		\item Interferencia destructiva: la que hace que las posibilidades deseadas se cancelen y reduzcan.
+	\end{itemize}
+	
+	\section{Estados de varios \textit{qubits}}
+	
+	La herramienta esencial para construir estados conjuntos de varios \textit{qubits} es el producto tensorial. 
+	\begin{align*}
+		\ket a = \begin{pmatrix} a_0 & a_1 \end{pmatrix}, \quad \ket b = \begin{pmatrix} b_0 & b_1 \end{pmatrix} \\
+		\ket a \otimes \ket b = \begin{pmatrix} a_0 b_0 \\ a_0 b_1 \\ a_1 b_0 \\ a_1 b_1 \end{pmatrix} = \ket{ab}
+	\end{align*}
+	
+	Hasta ahora se ha trabajado con puertas de un solo qubit. Pero hay puertas de varios. La mas importante de ellas es la puerta \textbf{CNOT}.
+	
+	Esta puerta necesita un \uline{qubit de control y otro objetivo}. Si el qubit de control vale 0, no se cambia el objetivo, así de sencillo. En parejas de qubits, el primero es el de control y el segundo el objetivo.
+	
+	\begin{align*}
+		\ket{00} \Rightarrow \ket{00} \\
+		\ket{01} \Rightarrow \ket{01} \\
+		\ket{10} \Rightarrow \ket{11} \\
+		\ket{11} \Rightarrow \ket{10} \\
+	\end{align*}
+	
+	Es interesante ver que pasa cuando se aplica a un qubit con Hadamard.
+	\begin{sideline}
+		Partimos del estado: $\ket{00} = \ket 0 \otimes \ket 0$
+		
+		Al aplicar la puerta Hadamard \uline{solo al primer qubit} nos queda:
+		\begin{equation*}
+			H \otimes I \ket{00} = \left( H \ket 0\right) \otimes \left( I \ket 0\right) = \left(\frac{\ket 0 + \ket 1}{\sqrt 2} \otimes \ket 0\right) = \frac{1}{\sqrt 2} \left( \ket 0 \otimes \ket 0 + \ket 1 \otimes \ket 0 \right) = \mathbf{\frac{\ket{00}\ket{10}}{\sqrt 2}}
+		\end{equation*}
+		
+		Ahora, aplicamos CNOT al primer qubit como control y al segundo como objetivo: 
+		\begin{equation*}
+			\frac{\ket{00}\ket{10}}{\sqrt 2} \Rightarrow \frac{\ket{00}\ket{11}}{\sqrt 2}
+		\end{equation*}
+		
+		Este estado ya no es separable, es \textbf{entrelazados}.
+	\end{sideline}
+	
+	En cuanto a su relación con los tensores, hay dos tipos de estados:
+	
+	\begin{itemize}
+		\item Entrelazados: no pueden escribirse como productos tensoriales de estados individuales.
+		\item Separables: si se pueden escribir como producto de tensores.
+	\end{itemize}
+	
+	\subsection{Estados de Bell}
+	
+	Son cuatro estados entrelazados fundamentales:
+	\begin{table}[h]
+		\centering
+		\renewcommand{\arraystretch}{1.6}
+		\begin{tabularx}{\linewidth}{|c|c|X|}
+			\hline
+			\textbf{Estado} & \textbf{Expresión} & \textbf{Cómo obtenerlo (partiendo de $\ket{00}$)} \\
+			\hline
+			$\ket{\Phi^+}$ & $\dfrac{\ket{00} + \ket{11}}{\sqrt{2}}$ & Aplicar $H$ al primer \textit{qubit} y luego $\text{CNOT}$ (control: 1.º, objetivo: 2.º). \\
+			\hline
+			$\ket{\Phi^-}$ & $\dfrac{\ket{00} - \ket{11}}{\sqrt{2}}$ & Preparar $\ket{\Phi^+}$ y aplicar $Z$ al primer \textit{qubit} (o aplicar $X$ al 1.º antes de $H$ y $\text{CNOT}$). \\
+			\hline
+			$\ket{\Psi^+}$ & $\dfrac{\ket{01} + \ket{10}}{\sqrt{2}}$ & Preparar $\ket{\Phi^+}$ y aplicar $X$ al segundo \textit{qubit} (o aplicar $X$ al 2.º antes de $\text{CNOT}$). \\
+			\hline
+			$\ket{\Psi^-}$ & $\dfrac{\ket{01} - \ket{10}}{\sqrt{2}}$ & Preparar $\ket{\Phi^+}$ y aplicar $X$ al segundo \textit{qubit} y $Z$ al primero (o partir de $\ket{11}$ con $H$ en 1.º y $\text{CNOT}$). \\
+			\hline
+		\end{tabularx}
+	\end{table}
+	
+	Al medir algunos de estos estados, se ve que están perfectamente correlacionados; es decir, al medir veremos que solo resultan algunos de los posibles estados, lo que indica una correlación perfecta.
+	
+	Se ha teorizado acerca de este resultado, y una hipótesis planteada fue la de las \textbf{variables ocultas}. Esto significa que habría ciertos elementos o variables del sistema, aún no comprendidos, que determinarían este comportamiento en concreto. El teorema de Bell precisamente descarta las teorías de variables ocultas locales y muestra que este comportamiento es propio de la naturaleza cuántica.
+	
+	El entrelazamiento plantea también la duda de si permite una comunicación más rápida que la luz, dado el colapso conjunto de los estados entrelazados. Sin embargo, el resultado de cada medida sigue siendo aleatorio, y las correlaciones solo se pueden comprobar cuando se comparan los resultados mediante un canal clásico, el cual sí está limitado por la velocidad de la luz.
+
+	
+	\section{Implementaciones físicas del \textit{qubit}}
+	
+	Hay que diferenciar todas las formas de \textit{qubit} que se pueden ver. Para poder construir uno, es esencial que se pueda preparar, controlar, medir; además de que su coherencia se mantenga lo suficiente en el tiempo, por lo menos hasta el final de la ejecución del circuito (tiempo de coherencia). 
+	
+	\begin{itemize}
+		\item Qubit lógico: modelo abstracto utilizado en algoritmos y circuitos.
+		\item Qubit físico: sistema real que implementa este comportamiento. Para tener un qubit lógico en un sistema cuántico real, es necesario muchos qubits lógicos. De esta forma podemos establecer sistemas mas fiables mediante la replicación de operaciones, ya que los qubits no se pueden copiar.
+		\item Qubit ideal: qubit sin ruido, errores y perfectamente controlable.
+		\item Qubit real: afectado por ruido, decoherencia y limitaciones físicas.
+	\end{itemize}
+	
+	Además, los qubits se pueden construir mediante muchas tecnologías diferentes: superconductores, iones, fotones, espines y átomos neutros. Cada una con sus ventajas y desventajas.
+	
+	\section{Algoritmos cuánticos}
+	
+	Un \textbf{algoritmo cuántico} organiza los elementos de un circuito para resolver un problema concreto. Muchos se apoyan en el concepto de interferencia, que se ha introducido anteriormente, para reorganizar las amplitudes.
+	
+	Hay dos tipos de funciones:
+	
+	\begin{itemize}
+		\item Constantes: que producen el mismo resultado para todas las entradas.
+		\item Balanceada: produce 0 para la mitad de las entradas y 1 para las otras.
+	\end{itemize}
+	
+	Un algoritmo clásico, y determinista, nos permite saber esta naturaleza, teniendo en cuenta que estamos trabajando unicamente con 0 y 1 como valores posibles, con dos consultas. \textbf{El algoritmo de Deutsch}, su equivalente cuántico, nos permite hacerlo con una.
+	
+	\subsection{El oráculo}
+	
+	El oráculo es una operación o puerta cuántica que implementa una función clásica dentro de un circuito cuántico. Nos permite consultarla evaluando sus entradas, pero no permite acceder al circuito interno para ver como está implementado.
+	
+	Nos permite analizar cuantas consultas necesita un algoritmo cuántico, frente a uno clásico, para resolver un problema. 
+	
+	Debemos de añadir un segundo qubit, que se utilizará para almacenar el resultado de la combinación. El primero se mantiene intacto. Es reversible por que al aplicar de nuevo el oráculo se llega otra vez al qubit original, y.
+	
+	\begin{align*}
+		f: \left\{ 0, 1\right\}^n \rightarrow \left\{ 0, 1\right\} \\
+		O_f \ket x \ket y = \ket x \ket y \ket{y \oplus f(x)}
+	\end{align*}
+	
+	\subsubsection{Aplicación del oráculo bit a bit a diferentes funciones}
+	
+	Para esta demostración, se usará siempre el $q_0$ como entrada y el $q_1$ como auxiliar. Para almacenar el resultado.
+	\begin{itemize}
+		\item Funcion constante $f(x) = 0$:
+		\begin{equation*}
+			U_f \ket x \ket y = \ket x \ket{y \oplus 0} = \ket x \ket y
+		\end{equation*}
+		
+		El estado queda intacto, por lo que no es necesario hacer nada.
+		
+		\item Función constante $f(x) = 1$:
+		\begin{equation*}
+			U_f \ket x \ket y = \ket x \ket{y \oplus 1} = \ket x \ket{y \oplus 1}
+		\end{equation*}
+		
+		Como $\otimes$ es igual a la puerta XOR. El resultado del oráculo es invertir el qubit auxiliar como una puerta XOR.
+		
+		\item Función balanceada $f(x) = x$:
+		 Analizamos las posibles salidas de la función, solo debemos de invertir la salida cuando la entrada auxiliar es 1, por lo que actúa como una puerta CNOT.
+		 
+		\item Función balanceada $f(x) = 1 - x$: es igual que el caso anterior pero con los resultados invertidos, por lo que se debe de aplicar la función CNOT trás una puerta X (de inversión).
+		
+		\begin{equation*}
+			U_f \ket{x, y} = \ket{x, y \oplus f(x)} \\
+		\end{equation*}
+		
+		Analizamos para cada caso, se tiene en cuenta que el primer qbit es la entrada, x; y el segundo es el resultado de la combinación.
+		
+		\begin{align*}
+			\ket 0 \ket 0 \Rightarrow f(x) = 1 \Rightarrow \ket{0}\ket{0 \otimes 1} = \ket 0 \ket 1 \\
+			\ket 0 \ket 1 \Rightarrow f(x) = 1 \Rightarrow \ket{0}\ket{1 \otimes 1} = \ket 0 \ket 0 \\
+			\ket 1 \ket 0 \Rightarrow f(x) = 0 \Rightarrow \ket{0}\ket{0 \otimes 0} = \ket 1 \ket 0 \\
+			\ket 1 \ket 0 \Rightarrow f(x) = 0 \Rightarrow \ket{0}\ket{0 \otimes 1} = \ket 1 \ket 1 \\
+		\end{align*}
+		
+	\end{itemize}
+		
+	\subsubsection{\textit{Phase kickback} (retroceso de fase)}
+	
+	Si usamos como qubit auxiliar $\ket - = \frac{\ket 0 - \ket 1}{2}$, el oráculo produce:
+	\begin{equation*}
+		U_f = (\ket x \ket -) = (-1)^{f(x)} \ket x \ket -
+	\end{equation*}
+	
+	Entonces, el valor de la función queda codificado como una fase. Esto es el \textbf{retroceso de fase}. Posteriormente, podrá afectar a la interferencia. Esto es la clave de algunos de los algoritmos cuánticos, y es un importante medio para asegurar la convergencia teórica hacía el valor de salida deseado.
+	
+	\subsection{Algoritmo de Deutsch}
+	
+	Este algoritmo no es \uline{prácticamente útil}, pero si que tiene una importancia histórica. Fue el primero en demostrar las ventajas de la computación cuántica sobre la clásica, ya que pudo resolver un problema con menos consultas al oráculo que su variante clásica.
+	
+	\begin{sideline}
+		Al igual que el oráculo, utiliza dos qubits. Comienza en $\ket 0 \ket 1$.
+		
+		Al aplicar una puerta Hadamard a cada uno, nos quedan $\ket +, \ket -$.
+		
+		De forma que la superposición queda:
+		\begin{equation*}
+			\ket{\psi_1} = \frac{\ket 0 + \ket 1}{\sqrt 2} \otimes \frac{\ket 0 - \ket 1}{\sqrt 2} = \frac{\ket 0 + \ket 1}{\sqrt 2} \otimes \ket - 
+		\end{equation*}
+		
+		Aplicamos el oráculo, el cual introduce la fase correspondiente a cada entrada:
+		\begin{equation*}
+			\ket{\psi_2} = \frac{(-1)^{f(0)} \ket 0 + (-1)^{f(1) \ket 1}}{\sqrt 2} \otimes \ket -
+		\end{equation*}
+		
+		La información queda codificada en la fase relativa de las amplitudes del primer qubit.
+		
+	\end{sideline}
+	
+	\subsubsection{Variante de Deutsch-Jozca para funciones de n bits}
+	
+	Para poder evaluar si una función de n posibles valores es balanceada o no, en un contexto clásico se necesitan, en el peor de los casos hacer $2^{n-1} + 1$ consultas. De nuevo, la variante cuántica, solo necesita una única consulta al oráculo.
+	
+	\begin{sideline}
+		Los qubits de entrada comienzan en $\ket 0^{\otimes n}$ y el auxiliar en $\ket 1$.
+		
+		\begin{equation*}
+			\ket{\psi_1} = \ket 0^{\otimes n} \ket 1
+		\end{equation*}
+		
+		Se aplica Hadamard:
+		
+		\begin{equation*}
+			\ket{\psi_2} = \frac{1}{\sqrt{2^n}} \sum_{x \in \left\{ 0, 1\right\}^n} \ket x \otimes \ket -
+		\end{equation*}
+		
+		Los qubits de entrada contienen una superposición uniforme de todos los estados posibles. Al aplicar el oráculo con el qubit auxiliar en $\ket -$
+		\begin{equation*}
+			\ket{\psi_2} = \frac{1}{\sqrt{2^n}} \sum_x (-1)^{f(x)} \ket x \otimes \ket -
+		\end{equation*}
+		
+		Al obtener las amplitudes de estados, las funciones constantes tienen como salida términos del mismo signo; las balanceadas la mitad para cada uno.
+	\end{sideline}
+	
+	\subsection{Algoritmo de Grover}
+	
+	El \textbf{algoritmo de Grover} nos permite encontrar un elemento dentro de un conjunto de posibilidades cuando no tenemos una estructura que nos permita encontrarlos directamente.
+	
+	\textit{Por ejemplo, al acceder a una base de datos en un sistema clásico es posible tener que comprobar muchos elementos hasta encontrarlo. Para el caso cuántico, se utilizan las propiedades de los qubits para aumentar progresivamente la probabilidad de elementos que cumplen una condición.}
+	
+	Es también la base para técnicas de amplificación de amplitud en otros algoritmos cuánticos.
+	
+	
+	\begin{sideline}
+		\begin{enumerate}
+			\item Identificar cuantos elementos tiene el conjunto de búsqueda. Si N es el número de estados posibles y n el número de qubits.
+			\begin{equation*}
+				N = 2^n
+			\end{equation*}
+			
+			\textit{Si tenemos cuatro elementos, se necesitan dos qubits}
+			
+			\begin{align*}
+				\text{Primer elemento}  \Rightarrow \ket{00} \\
+				\text{Segundo elemento}  \Rightarrow \ket{01} \\
+				\text{Tercer elemento}  \Rightarrow \ket{10} \\
+				\text{Cuarto elemento}  \Rightarrow \ket{11} \\
+			\end{align*}
+			
+			\item Se necesita preparar una superposición de elementos, para que todos tengan las mismas probabilidades iniciales. Para esto se usa la puerta Hadamard.
+			
+			\begin{align*}
+				\ket{\psi_1} &= (H \otimes H) \ket{00} \\
+				\ket{\psi_1} &= \frac{1}{\sqrt 2}(\ket 0 + \ket 1) \otimes \frac{1}{\sqrt 2} (\ket 0 + \ket 1) \\
+				\ket{\psi_1} &= \frac{1}{2}(\ket{00} + \ket{01} + \ket{10} + \ket{11})
+			\end{align*}
+			
+			De forma que las amplitudes son todas $\frac{1}{2}$, por lo que cada elemento tiene $\frac{1}{4}$ de probabilidad.
+		
+		\item Usamos el oráculo para identificar cuales son los elementos que cumplen nuestra condición, mediante una función que nos dice si es válido o no.
+		\begin{equation*}
+			f(x) = 
+			\begin{cases}
+				1 \Rightarrow \text{El elemento es válido} \\
+				0 \Rightarrow \text{El elemento no es válido}
+			\end{cases}
+		\end{equation*}
+		
+		El oráculo nos permite aplicar una transformación de fase, de forma que cuando $f(x) = 0$ el estado permanece igual, y cuando $f(x) = 1$ el estado cambia.  No cambia la probabilidad, si no el signo de la amplitud (fase).
+		
+		Queremos marcar, o cambiar la fase del resultado objetivo, para posteriormente alterar la amplitud usando este cambio.
+		
+		\begin{enumerate}
+			\item Identificamos el estado que queremos marcar.
+			\item Aplicamos $X$ a los qubits que tienen un cero en ese estado.
+			\item Aplicamos $CZ$
+			\item Volvemos a aplicar $X$ para deshacer la transformación inicial. 
+		\end{enumerate}
+		
+		\item Tras hacer esto, se aplica el \textbf{difusor}. Utiliza las diferencias en fase para aumentar las amplitudes de los estados marcados. Esto se llama \uline{inversión con respecto a la media}.
+		
+		Se aplica mediante la fórmula:
+		
+		\begin{align*}
+			\boxed{a_i' = 2\bar{\alpha} - \alpha_i} && \\
+			\alpha_i &: \text{amplitud del estado antes del difusor} \\
+			\alpha_i' &: \text{amplitud después del difusor} \\
+			\bar{\alpha} &: \text{amplitud media de todos los estados}
+		\end{align*}
+		
+		Usando los signos, se puede calcular la amplitud media mediante:
+		\begin{equation*}
+			\boxed{\bar{\alpha} = \frac{1}{N} \sum_{i = 0}^{N-1} \alpha _i}
+		\end{equation*}
+		\end{enumerate}
+	\end{sideline}
+	
+	Esto algoritmo se debe de aplicar varias veces, hasta obtener amplitudes que nos aseguren la convergencia. Se debe de repetir por x iteraciones la combinación oráculo + difusor.
+	
+	\subsubsection{Cálculo del número de iteraciones}
+		
+	El número de iteraciones se calcula teóricamente con una fórmula, se debe de aproximar siempre al entero superior:
+	\begin{align*}
+		\boxed{k_{opt} \approx \frac{\pi}{4}\sqrt{\frac{N}{N}}} && \\
+		N &: \text{número total de estados posibles} \\
+		M &: \text{número de estados que cumplen nuestra condición} \\
+	\end{align*}
+	
+	Aunque la variante mas precisa es:
+	\begin{equation*}
+		\theta = \arcsen\left(\frac{M}{N}\right) \quad \Rightarrow \quad \boxed{k_{opt} = \left(\frac{\pi}{4\theta} - \frac{1}{2}\right)}
+	\end{equation*}
+		 
+		 
+
+	
+	 
+\end{document}

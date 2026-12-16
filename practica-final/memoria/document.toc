@@ -1,0 +1,16 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Contextualización y hardware cuántico}{3}{}%
+\contentsline {subsection}{\numberline {1.1}¿Qué problema pretende resolver esta investigación?}{3}{}%
+\contentsline {subsection}{\numberline {1.2}¿Qué tecnología se utiliza para implementar los qubits?}{3}{}%
+\contentsline {subsection}{\numberline {1.3}¿Cómo se interconectan los dos procesadores? Ventajas frente a un único procesador.}{3}{}%
+\contentsline {section}{\numberline {2}Fundamentos de computación cuántica}{3}{}%
+\contentsline {subsection}{\numberline {2.1}Transferencia de un estado cuántico y teorema de no clonación}{3}{}%
+\contentsline {subsection}{\numberline {2.2}Puerta cuántica entre qubits de distintos procesadores}{4}{}%
+\contentsline {subsection}{\numberline {2.3}Estados entrelazados generados}{4}{}%
+\contentsline {section}{\numberline {3}Resultados experimentales}{4}{}%
+\contentsline {subsection}{\numberline {3.1}Tabla de resultados}{4}{}%
+\contentsline {subsection}{\numberline {3.2}¿Qué representa la fidelidad y por qué no es 100 \%?}{4}{}%
+\contentsline {subsection}{\numberline {3.3}Principales fuentes de error y relación con ruido y decoherencia}{4}{}%
+\contentsline {section}{\numberline {4}Reflexión y conclusiones}{5}{}%
+\contentsline {subsection}{\numberline {4.1}Importancia}{5}{}%
+\contentsline {subsection}{\numberline {4.2}Limitaciones y problemas pendientes}{5}{}%

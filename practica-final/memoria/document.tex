@@ -1,0 +1,158 @@
+\documentclass[10.5pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\title{Práctica final: \textbf{Análisis de una arquitectura cuántica modular}}
+\author{César Vidal Fernández}
+\date{18-12-2026}
+
+\definecolor{ejercicio}{RGB}{59, 88, 102}
+\definecolor{explicacion}{rgb}{0.008, 0.161, 0.098}
+
+\newcommand{\ejercicio}[1]{\textcolor{ejercicio}{\textbf{\uline{#1}}}}
+\newcommand{\explicacion}[1]{\textcolor{explicacion}{\textit{#1}}}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle #1\right|}
+
+\begin{document}
+	
+	\renewcommand{\contentsname}{Contenido.}
+	
+	\maketitle	
+	\newpage
+	
+	\tableofcontents
+	\newpage
+	
+	\section{Contextualización y hardware cuántico}
+	
+	
+	\subsection{¿Qué problema pretende resolver esta investigación?}
+	
+	Un procesador cuántico no puede crecer indefinidamente en un solo chip: cuantos más qubits se meten, más difícil es el cableado, la fabricación y el rendimiento. Además, la cercanía física de componentes y otras características relacionadas con la densidad pueden llevar a problemas de interferencias. 
+	
+	La solución propuesta es la \textbf{arquitectura modular}: varios procesadores más pequeños conectados entre sí para funcionar como una única máquina, a efectos prácticos. Para ello hacen falta \textbf{interconexiones cuánticas} capaces de mantener la coherencia a distancias del orden del metro.
+	
+	El artículo trata el problema de construir estas interconexiones (llamadas \emph{L-couplers}) de forma que sean escalables y utiles para dos módulos. Lo demuestran con cuatro L-couplers entre dos procesadores IBM Nighthawk R1 de 120 qubits.
+	
+	\subsection{¿Qué tecnología se utiliza para implementar los qubits?}
+	
+	Se usan \textbf{qubits superconductores de tipo transmon}\footnote{En clase se han visto este tipo de qubits, los formados por superconductores, es una de las tecnologías mas usadas, con sus ventajas y desventajas} (Métodos, ``L-qubit and i2m coupler''). Sus fundamentos físicos son los siguientes:
+	\begin{itemize}
+		\item Un circuito de aluminio enfriado a unos 20 mK es superconductor (el aluminio lo es por debajo de $\approx 1.2$ K) y se comporta como un circuito sin resistencia.
+		\item Un oscilador armónico no se puede aislar dos niveles de energía. La \textbf{unión Josephson} usa los dos niveles de energía mas bajos para formar el qubit.
+		\item La transición entre los dos estados está a unos 5 GHz y se controla con pulsos de microondas.
+	\end{itemize}
+	
+	\subsection{¿Cómo se interconectan los dos procesadores? Ventajas frente a un único procesador.}
+	
+	Cada L-coupler une un qubit de la red de un módulo con otro del segundo módulo mediante una cadena:
+	\begin{center}
+		\small
+		qubit de red $\to$ L-qubit $\to$ i2m $\to$ \textbf{cable coaxial de aluminio (80 cm)} $\to$ i2m $\to$ L-qubit $\to$ qubit de red
+	\end{center}
+	El acoplador i2m permite encender y apagar el acoplo entre el L-qubit y el cable. El cable se une al chip perpendicularmente a su superficie con una soldadura a temperatura ambiente.
+	
+	Esto presenta unas ventajas:
+	
+	\begin{itemize}
+		\item Escalabilidad. Se pueden aumentar los qubits añadiendo nuevos módulos.
+		\item Dentro de los módulos, se mantienen enlaces mejor conectados y con puertas mas fiables. Entre módulos los enlaces son peores.
+		\item De alguna forma, no la llego a entender bien, esto reduce el número de qubits físicos necesarios para formar un qubit lógico, ya que reduce errores.
+		\item Los modulos se pueden montar, probar y reparar de forma independiente.
+	\end{itemize}
+	
+	\section{Fundamentos de computación cuántica}
+	
+	\subsection{Transferencia de un estado cuántico y teorema de no clonación}
+	
+	Transferir un estado significa llevar la información de un qubit $A$ (en un procesador) a un qubit $B$ (en el otro), sin medirlo:
+
+	El estado del L-qubit se transfiere al modo estacionario del cable\footnote{Se intercambia un fotón de microondas mediante la linea de transmisión} (cerca de 5 GHz) y de ahí al L-qubit del otro extremo. Esto es posible porque solo un modo del cable está cerca de resonancia (el rango espectral libre es $\approx150$ MHz).\footnote{Los dos sitemas pueden compartir energía al estar sincronizados prácticamente en la misma frecuencia natural}
+	
+	\textbf{No viola el teorema de no clonación} porque no se copia el estado, se \uline{mueve}. El teorema prohíbe una operación unitaria. Se produce una operación de tipo \uline{SWAP, intercambio} entre los dos, de forma que no se rompe esta propiedad de la mecánica cuántica.
+	
+	\subsection{Puerta cuántica entre qubits de distintos procesadores}
+	
+	Implementan una puerta \textbf{CZ (controlled-Z) remota} entre dos qubits de la red situados en módulos distintos.
+
+	No cambia ningún estado de la base salvo que introduce una fase $-1$ cuando \emph{ambos} qubits están en $\ket{1}$. Es una puerta entrelazante: si se aplica a $\ket{+}\ket{+}$ se obtiene un estado que no se puede escribir como producto. Además, equivale a una CNOT salvo Hadamards en el qubit objetivo: $\mathrm{CNOT}=(I\otimes H)\,\mathrm{CZ}\,(I\otimes H)$.
+	
+	Combinan \textbf{tres CZ locales, dos transferencias de estado, cuatro puertas de un qubit y una corrección de fase virtual}. Es decir, la información de un qubit de red se lleva al L-qubit, cruza el cable y se hace interactuar con el qubit del otro módulo, de forma que el conjunto equivale a una CZ entre los dos qubits de red. Todo el bloque se evalúa como una única puerta de dos qubits.
+	
+	\subsection{Estados entrelazados generados}
+	
+	Generan un \textbf{par de Bell} y dos \textbf{estados GHZ} con qubits repartidos entre los dos módulos. Para el Bell parten de una Hadamard y una CNOT remota (que se compila desde la CZ remota).
+	
+	Que los qubits estén en procesadores distintos demuestra que la interconexión transmite entrelazamiento, que es el recurso necesario para que los módulos funcionen como un único ordenador cuántico y no como dos máquinas independientes. Los GHZ, además, muestran entrelazamiento entre las dos partes, más allá de los qubits vecinos a los L-qubits.
+	
+	\section{Resultados experimentales}
+	
+	\subsection{Tabla de resultados}
+	
+	\begin{center}
+		\renewcommand{\arraystretch}{1.35}
+		\begin{tabular}{|p{4cm}|p{10cm}|}
+			\hline
+			\textbf{Operación o estado} & \textbf{Fidelidad obtenida} \\ \hline
+			Transferencia de estados cuánticos & Media 99.00 \%; mejor enlace $99.29\pm0.07$ \%. Los cuatro enlaces: 99.29, 98.87, 98.99 y 98.86 \%. \\ \hline
+			Puerta CZ remota & Media 94.75 \%; mejor enlace $96.42\pm0.28$ \% (CZ$_{111-237}$). Otros tres enlaces: $95.54\pm0.23$ \% o más. \\ \hline
+			Estado de Bell & BP$_{115-233}$: $85.91\pm0.40$ \% aislado (93.94 \% con mitigación); $80.40$ \% simultáneo (87.56 \% mitig.). BP$_{117-231}$: $76.93\pm0.49$ \% aislado (86.98 \% mitig.); $76.17$ \% simultáneo (86.14 \% mitig.) (Tabla~1). \\ \hline
+			Estado GHZ de 4 qubits & $77.23\pm0.67$ \% (mitigado: $91.70\pm0.70$ \%). \\ \hline
+			Estado GHZ de 6 qubits & $67.67\pm0.66$ \% (mitigado: $90.87\pm0.74$ \%). \\ \hline
+		\end{tabular}
+	\end{center}
+	\explicacion{``Mitigado'' significa corregiendo los errores de lectura. Todos los estados superan el 50 \% sin mitigación.}
+	
+	\subsection{¿Qué representa la fidelidad y por qué no es 100 \%?}
+	
+	La fidelidad mide \textbf{cuánto se parece el estado (o la operación) real al ideal}. Para un estado puro objetivo $\ket{\psi}$ y el estado real. ($F=1$ si coinciden). 
+	
+	No se llega al 100 \% porque el hardware real no es ideal: hay ruido y decoherencia, pulsos de control imperfectos y errores de medida. Además, cada operación compuesta acumula los errores de sus sub-operaciones.
+	
+	\subsection{Principales fuentes de error y relación con ruido y decoherencia}
+	
+	\begin{itemize}
+		\item \textbf{Decoherencia de los L-qubits.} Es la mayor fuente: un modelo solo con coherencias explica el 77 \% del error de transferencia, y el \emph{desfase} domina con el 56--76 \% de ese error.
+		
+		\item \textbf{Pérdidas del cable.} Los modos del cable pierden la amplitud: el fotón se pierde antes de llegar. Esto representa el 15--31 \% del error modelado.
+		
+		\item \textbf{Campo magnético.} El campo presente cuando el cable de aluminio se enfría por debajo de $T_c$. (tempertura crítica). Se mitiga con una malla de blindaje magnético, se plantea esto como una solución temporal y que no será necesaria en el futuro.
+		
+		\item \textbf{La puerta remota.} La CZ remota necesita dos transferencias y tres CZ locales, que suponen el 53 \% y el 40 \% de su error
+		.
+		\item \textbf{Imperfecciones de pulsos} (11--40 \% del error de transferencia no explicado por coherencia.
+		
+		\item \textbf{Error de lectura.}
+	\end{itemize}
+	Todas estas fuentes son manifestaciones de la interacción de los qubits con el sistema, es decir, de la decoherencia, desfase y ruido en control y medida.
+	
+	\section{Reflexión y conclusiones}
+	
+	\subsection{Importancia}
+
+	
+	Es la primera demostración de una interconexión de \emph{varios canales} entre procesadores superconductores de gran número de qubits. Transferencias del 99 \% y entrelazamiento de hasta seis qubits entre módulos muestran que probablemente el futuro para este tipo de ordenadores no sean crecer en un único chip, si no hacerlo de esta forma, lo que además ayuda en la correción de errores. 
+	
+	Además, el método de montaje lo hacen más práctico y reproducible.
+	
+	\subsection{Limitaciones y problemas pendientes}
+	
+	\begin{itemize}
+		\item La CZ remota (94.75 \%) es peor que las puertas locales, y las fidelidades de los estados entrelazados sigue siendo mala; la corrección de errores exige errores mucho menores (se pretende llegar, según el artículo, a errores inferiores a $10^{-3}$ en la transferencia).
+		\item Los L-qubits llevan un coste extra (dos transferencias y varias CZ locales).
+		
+		\item La coherencia de los qubits es limitada y el error de lectura es alto.
+		
+		\item El blindaje magnético es solo temporal y el mecanismo físico de la pérdida no se ha descubierto como solucionar este tipo de problemas de pérdida. Dolo se han probado cuatro L-couplers, con un subconjunto de qubits cableados, y solo dos módulos a unos 80 cm.
+		
+		\item Queda por demostrar el escalado a muchos módulos y a muchos más enlaces, y la ejecución de códigos de corrección de errores.
+	\end{itemize}
+	
+\end{document}

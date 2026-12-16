@@ -1,0 +1,24 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Conceptos fundamentales}{3}{}%
+\contentsline {subsection}{\numberline {1.1}El qubit}{3}{}%
+\contentsline {subsubsection}{\numberline {1.1.1}La medida de probabilidades}{3}{}%
+\contentsline {paragraph}{Normalización}{3}{}%
+\contentsline {subsubsection}{\numberline {1.1.2}La fase}{3}{}%
+\contentsline {subsection}{\numberline {1.2}El espacio de estados}{4}{}%
+\contentsline {section}{\numberline {2}El ecosistema Qiskit}{4}{}%
+\contentsline {section}{\numberline {3}Puertas cuánticas de un \textit {qubit}}{5}{}%
+\contentsline {subsection}{\numberline {3.1}La fase al aplicar otras puertas}{5}{}%
+\contentsline {subsection}{\numberline {3.2}La esfera de Bloch}{6}{}%
+\contentsline {subsection}{\numberline {3.3}Puertas de rotación}{6}{}%
+\contentsline {subsection}{\numberline {3.4}Otras aplicaciones de la puerta Hadamard}{6}{}%
+\contentsline {section}{\numberline {4}Estados de varios \textit {qubits}}{6}{}%
+\contentsline {subsection}{\numberline {4.1}Estados de Bell}{7}{}%
+\contentsline {section}{\numberline {5}Implementaciones físicas del \textit {qubit}}{8}{}%
+\contentsline {section}{\numberline {6}Algoritmos cuánticos}{8}{}%
+\contentsline {subsection}{\numberline {6.1}El oráculo}{8}{}%
+\contentsline {subsubsection}{\numberline {6.1.1}Aplicación del oráculo bit a bit a diferentes funciones}{9}{}%
+\contentsline {subsubsection}{\numberline {6.1.2}\textit {Phase kickback} (retroceso de fase)}{9}{}%
+\contentsline {subsection}{\numberline {6.2}Algoritmo de Deutsch}{9}{}%
+\contentsline {subsubsection}{\numberline {6.2.1}Variante de Deutsch-Jozca para funciones de n bits}{10}{}%
+\contentsline {subsection}{\numberline {6.3}Algoritmo de Grover}{10}{}%
+\contentsline {subsubsection}{\numberline {6.3.1}Cálculo del número de iteraciones}{12}{}%
